@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baatasari Hangouts</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Firebase SDK - REPLACE WITH YOUR CONFIG -->
+    <script type="module">
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_AUTH_DOMAIN",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_STORAGE_BUCKET",
+            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        // Initialize Firebase
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, collection, addDoc, serverTimestamp, query, orderBy, onSnapshot, doc, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Make auth and db globally accessible for script.js (simplified for demo)
+        window.firebaseApp = app;
+        window.firebaseAuth = auth;
+        window.firebaseDb = db;
+        window.firebaseFirestore = {
+            collection, addDoc, serverTimestamp, query, orderBy, onSnapshot, doc, updateDoc, arrayUnion
+        };
+        window.firebaseAuthExports = { onAuthStateChanged };
+
+    </script>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="logo">Baatasari Hangouts</h1>
+            <nav class="auth-nav">
+                <button id="loginBtn" class="nav-button">Login</button>
+                <button id="signupBtn" class="nav-button">Signup</button>
+                <button id="logoutBtn" class="nav-button" style="display: none;">Logout</button>
+                <span id="loggedInUserEmail" style="display: none;"></span>
+            </nav>
+        </header>
+
+        <main id="appContent">
+            <!-- Authentication Forms -->
+            <section id="authForms" class="auth-section">
+                <div id="loginForm" class="auth-card">
+                    <h2>Login</h2>
+                    <input type="email" id="loginEmail" placeholder="Email">
+                    <input type="password" id="loginPassword" placeholder="Password">
+                    <button id="loginSubmit" class="primary-button">Login</button>
+                    <p class="error-message" id="loginError"></p>
+                </div>
+                <div id="signupForm" class="auth-card" style="display: none;">
+                    <h2>Sign Up</h2>
+                    <input type="email" id="signupEmail" placeholder="Email">
+                    <input type="password" id="signupPassword" placeholder="Password">
+                    <button id="signupSubmit" class="primary-button">Sign Up</button>
+                    <p class="error-message" id="signupError"></p>
+                </div>
+            </section>
+
+            <!-- Main App Content (hidden until authenticated) -->
+            <section id="mainApp" style="display: none;">
+                <div class="action-bar">
+                    <button id="showCreateSessionFormBtn" class="primary-button">+ Create a Hangout</button>
+                </div>
+
+                <!-- Create Session Form -->
+                <section id="createSessionSection" class="create-session-section" style="display: none;">
+                    <h2>Create New Hangout</h2>
+                    <form id="createSessionForm" class="session-form">
+                        <label for="sessionTitle">Title</label>
+                        <input type="text" id="sessionTitle" required>
+
+                        <label for="sessionDescription">Description</label>
+                        <textarea id="sessionDescription" rows="3" required></textarea>
+
+                        <label for="sessionLocation">Location</label>
+                        <input type="text" id="sessionLocation" required>
+
+                        <label for="sessionTime">Date and Time</label>
+                        <input type="datetime-local" id="sessionTime" required>
+
+                        <label for="sessionMaxParticipants">Max Participants</label>
+                        <input type="number" id="sessionMaxParticipants" min="2" value="5" required>
+
+                        <button type="submit" class="primary-button">Post Hangout</button>
+                        <button type="button" id="cancelCreateSessionBtn" class="secondary-button">Cancel</button>
+                        <p class="error-message" id="createSessionError"></p>
+                    </form>
+                </section>
+
+                <!-- Sessions List -->
+                <section id="sessionsListSection" class="sessions-list-section">
+                    <h2>Upcoming Sessions
+                        <div id="sessionsList">
+                        <!-- Session cards will be rendered here by JavaScript -->
+                        <p id="noSessionsMessage" style="text-align: center; color: #888; margin-top: 20px;">No upcoming hangouts yet. Be the first to create one!</p>
+                    </div>
+                </section>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js" type="module"></script>
+</body>
+</html>
