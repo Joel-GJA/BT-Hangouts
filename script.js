@@ -17,6 +17,7 @@ import {
   doc,
   updateDoc,
   arrayUnion,
+  deleteDoc,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // Initialize Firebase (from the script tag in index.html)
@@ -32,6 +33,7 @@ const {
   doc: firestoreDoc,
   updateDoc: firestoreUpdateDoc,
   arrayUnion: firestoreArrayUnion,
+  deleteDoc: firestoreDeleteDoc,
 } = window.firebaseFirestore;
 
 // --- UI Elements ---
@@ -374,6 +376,84 @@ function renderSessionCard(session) {
   sessionsListDiv.appendChild(sessionCard);
 }
 
+function renderSessionCard(session) {
+  const sessionCard = document.createElement("div");
+  sessionCard.classList.add("session-card");
+
+  const sessionTime = new Date(session.time);
+  const options = {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  };
+  const formattedTime = sessionTime.toLocaleDateString(undefined, options);
+
+  const currentParticipantsCount = session.currentParticipants
+    ? session.currentParticipants.length
+    : 0;
+  const isFull = currentParticipantsCount >= session.maxParticipants;
+  const hasJoined =
+    currentUser &&
+    session.currentParticipants &&
+    session.currentParticipants.includes(currentUser.email);
+
+  // Determine if the current user is the host
+  const isHost = currentUser && currentUser.email === session.hostEmail;
+
+  sessionCard.innerHTML = `
+        <h3>${session.title}</h3>
+        <p class="host-info">Host: ${session.hostName}</p>
+        <p>${session.description}</p>
+        <div class="location-time">
+            <span>Location: ${session.location}</span>
+            <span>Time: ${formattedTime}</span>
+        </div>
+        <div class="participants-info">
+            <span>${currentParticipantsCount}/${
+    session.maxParticipants
+  }</span> Participants
+        </div>
+        <div class="card-actions">
+            <button class="join-button" data-id="${session.id}"
+                    ${!currentUser || isFull || hasJoined ? "disabled" : ""}>
+                ${
+                  !currentUser
+                    ? "Login to Join"
+                    : hasJoined
+                    ? "Joined"
+                    : isFull
+                    ? "Full"
+                    : "Join"
+                }
+            </button>
+            ${
+              isHost
+                ? `<button class="delete-button" data-id="${session.id}">Delete</button>`
+                : ""
+            }
+        </div>
+    `;
+
+  const joinButton = sessionCard.querySelector(".join-button");
+  if (currentUser && !isFull && !hasJoined) {
+    joinButton.addEventListener("click", () => joinSession(session.id));
+  }
+
+  // Add event listener for delete button IF it exists
+  const deleteButton = sessionCard.querySelector(".delete-button");
+  if (deleteButton) {
+    deleteButton.addEventListener("click", () => {
+      if (confirm("Are you sure you want to delete this hangout?")) {
+        deleteSession(session.id);
+      }
+    });
+  }
+
+  sessionsListDiv.appendChild(sessionCard);
+}
+
 // --- Join Session Functionality ---
 
 async function joinSession(sessionId) {
@@ -393,6 +473,23 @@ async function joinSession(sessionId) {
   } catch (error) {
     console.error("Error joining session:", error);
     alert("Failed to join hangout: " + error.message);
+  }
+}
+
+// --- NEW: Delete Session Functionality ---
+async function deleteSession(sessionId) {
+  if (!currentUser) {
+    alert("You must be logged in to delete a hangout."); // Should be caught by UI, but good to have.
+    return;
+  }
+
+  try {
+    await firestoreDeleteDoc(firestoreDoc(db, "sessions", sessionId));
+    alert("Hangout deleted successfully!");
+    // UI will update automatically via onSnapshot listener
+  } catch (error) {
+    console.error("Error deleting session:", error);
+    alert("Failed to delete hangout: " + error.message);
   }
 }
 

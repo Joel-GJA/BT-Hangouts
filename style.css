@@ -267,3 +267,32 @@ label {
 .hidden {
     display: none !important;
 }
+
+.card-actions {
+    display: flex;
+    gap: 10px; /* Space between join and delete buttons */
+    margin-top: 15px;
+}
+
+.session-card .join-button,
+.session-card .delete-button { /* Make both buttons take full width of their share */
+    flex: 1;
+    white-space: nowrap; /* Prevent text wrapping */
+}
+
+/* Style for Delete button */
+.delete-button {
+    background-color: #dc3545; /* Red for delete */
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.95em;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+}
+
+.delete-button:hover {
+    background-color: #c82333;
+}
